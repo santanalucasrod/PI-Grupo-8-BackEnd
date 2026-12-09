@@ -43,6 +43,12 @@ public class Pedido  {
     @OneToMany(mappedBy = "pedido", cascade = CascadeType.ALL)
     private List<ItemPedido> itens;
 
+    @Column(name = "atrasado", nullable = false)
+    private Boolean atrasado = false;
+
+    @Column(name = "dt_hr_atraso")
+    private LocalDateTime dtHrAtraso;
+
     public Pedido(Long id, String nomeCliente, LocalDateTime dtHrPedido, LocalDateTime dtHrPronto, BigDecimal valorTotal, Status status, Funcionario funcionario, List<ItemPedido> itens) {
         this.id = id;
         this.nomeCliente = nomeCliente;
@@ -52,6 +58,20 @@ public class Pedido  {
         this.status = status;
         this.funcionario = funcionario;
         this.itens = itens;
+    }
+
+    public Pedido(Long id, String nomeCliente, LocalDateTime dtHrPedido, LocalDateTime dtHrPronto, BigDecimal valorTotal, String descricao, Status status, Funcionario funcionario, List<ItemPedido> itens, Boolean atrasado, LocalDateTime dtHrAtraso) {
+        this.id = id;
+        this.nomeCliente = nomeCliente;
+        this.dtHrPedido = dtHrPedido;
+        this.dtHrPronto = dtHrPronto;
+        this.valorTotal = valorTotal;
+        this.descricao = descricao;
+        this.status = status;
+        this.funcionario = funcionario;
+        this.itens = itens;
+        this.atrasado = atrasado;
+        this.dtHrAtraso = dtHrAtraso;
     }
 
     public Pedido() {
@@ -127,5 +147,21 @@ public class Pedido  {
 
     public void setDescricao(String descricao) {
         this.descricao = descricao;
+    }
+
+    public Boolean getAtrasado() {
+        return atrasado;
+    }
+
+    public void setAtrasado(Boolean atrasado) {
+        this.atrasado = atrasado;
+    }
+
+    public LocalDateTime getDtHrAtraso() {
+        return dtHrAtraso;
+    }
+
+    public void setDtHrAtraso(LocalDateTime dtHrAtraso) {
+        this.dtHrAtraso = dtHrAtraso;
     }
 }
