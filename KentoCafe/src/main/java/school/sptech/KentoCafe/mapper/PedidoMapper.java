@@ -20,6 +20,8 @@ public class PedidoMapper {
         resp.setStatus(normalizarStatus(pedido.getStatus().getNome()));
         resp.setValorTotal(pedido.getValorTotal());
         resp.setDescricao(pedido.getDescricao());
+        resp.setAtrasado(Boolean.TRUE.equals(pedido.getAtrasado()));
+        resp.setDtHrAtraso(pedido.getDtHrAtraso());
 
         List<ItemResponse> itensResp = pedido.getItens().stream()
                 .map(item -> {

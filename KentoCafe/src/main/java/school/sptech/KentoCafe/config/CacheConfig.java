@@ -26,6 +26,7 @@ public class CacheConfig {
                 .allowIfSubType("school.sptech.")
                 .allowIfSubType("java.util.")
                 .allowIfSubType("java.math.")
+                .allowIfSubType("java.time.")
                 .build();
 
         // Cria um ObjectMapper exclusivo para o Redis

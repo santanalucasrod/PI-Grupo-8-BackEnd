@@ -2,7 +2,6 @@ package school.sptech.KentoCafe.dto.pedido.pedido;
 
 import school.sptech.KentoCafe.dto.pedido.item.ItemResponse;
 
-import java.io.Serializable;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -16,6 +15,8 @@ public class PedidoResponse {
     private BigDecimal valorTotal;
     private String descricao;
     private List<ItemResponse> itens;
+    private Boolean atrasado;
+    private LocalDateTime dtHrAtraso;
 
     public Long getId() {
         return id;
@@ -79,5 +80,21 @@ public class PedidoResponse {
 
     public void setDescricao(String descricao) {
         this.descricao = descricao;
+    }
+
+    public Boolean getAtrasado() {
+        return atrasado;
+    }
+
+    public void setAtrasado(Boolean atrasado) {
+        this.atrasado = atrasado;
+    }
+
+    public LocalDateTime getDtHrAtraso() {
+        return dtHrAtraso;
+    }
+
+    public void setDtHrAtraso(LocalDateTime dtHrAtraso) {
+        this.dtHrAtraso = dtHrAtraso;
     }
 }

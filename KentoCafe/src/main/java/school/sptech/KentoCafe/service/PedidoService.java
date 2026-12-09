@@ -1,6 +1,7 @@
 
 package school.sptech.KentoCafe.service;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.cache.annotation.CacheEvict;
@@ -12,6 +13,7 @@ import school.sptech.KentoCafe.dto.pedido.pedido.PedidoRequest;
 import school.sptech.KentoCafe.dto.pedido.pedido.PedidoResponse;
 import school.sptech.KentoCafe.entity.*;
 import school.sptech.KentoCafe.mapper.PedidoMapper;
+import school.sptech.KentoCafe.mensageria.PedidoEvento;
 import school.sptech.KentoCafe.repository.*;
 
 import java.math.BigDecimal;
@@ -29,6 +31,7 @@ public class PedidoService {
     private final PersonalizacaoRepository personalizacaoRepository;
     private final ItemPedidoRepository itemPedidoRepository;
     private final ProdutoTamanhoRepository produtoTamanhoRepository;
+    private final ApplicationEventPublisher eventPublisher;
 
     public PedidoService(PedidoRepository pedidoRepository,
                          StatusRepository statusRepository,
@@ -36,7 +39,7 @@ public class PedidoService {
                          ProdutoRepository produtoRepository,
                          PersonalizacaoRepository personalizacaoRepository,
                          ItemPedidoRepository itemPedidoRepository,
-                         ProdutoTamanhoRepository produtoTamanhoRepository) {
+                         ProdutoTamanhoRepository produtoTamanhoRepository, ApplicationEventPublisher eventPublisher) {
         this.pedidoRepository = pedidoRepository;
         this.statusRepository = statusRepository;
         this.funcionarioRepository = funcionarioRepository;
@@ -44,6 +47,7 @@ public class PedidoService {
         this.personalizacaoRepository = personalizacaoRepository;
         this.itemPedidoRepository = itemPedidoRepository;
         this.produtoTamanhoRepository = produtoTamanhoRepository;
+        this.eventPublisher = eventPublisher;
     }
 
     // CRIAR PEDIDO
@@ -102,7 +106,9 @@ public class PedidoService {
         pedido.setItens(itens);
         pedido.setValorTotal(total);
 
-        return pedidoRepository.save(pedido);
+        Pedido salvo = pedidoRepository.save(pedido);
+        eventPublisher.publishEvent(PedidoEvento.criado(salvo));
+        return salvo;
     }
 
     // CONCLUIR PEDIDO
@@ -128,7 +134,9 @@ public class PedidoService {
         pedido.setStatus(pronto);
         pedido.setDtHrPronto(LocalDateTime.now());
 
-        return pedidoRepository.save(pedido);
+        Pedido salvo = pedidoRepository.save(pedido);
+        eventPublisher.publishEvent(PedidoEvento.concluido(salvo));
+        return salvo;
     }
 
     // CANCELAR PEDIDO
@@ -153,7 +161,9 @@ public class PedidoService {
 
         pedido.setStatus(cancelado);
 
-        return pedidoRepository.save(pedido);
+        Pedido salvo = pedidoRepository.save(pedido);
+        eventPublisher.publishEvent(PedidoEvento.cancelado(salvo));
+        return salvo;
     }
 
     // LISTAR TODOS
@@ -283,5 +293,22 @@ public class PedidoService {
         return pedidoRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND, "Pedido não encontrado"));
+    }
+
+    @Transactional
+    @CacheEvict(value = {"pedidos", "pedidosAtivos"}, allEntries = true)
+    public void marcarComoAtrasado(Long id, LocalDateTime dtHrAtraso) {
+        Pedido pedido = pedidoRepository.findById(id).orElse(null);
+        if (pedido == null) {
+            return; // pedido inexistente: nada a fazer (evitar loop de reentrega)
+        }
+        String status = pedido.getStatus().getNome();
+        boolean encerrado = status.equals("Pronto") || status.equals("Cancelado");
+        if (encerrado || Boolean.TRUE.equals(pedido.getAtrasado())) {
+            return; // alerta chegou depois da conclusão, ou duplicado
+        }
+        pedido.setAtrasado(true);
+        pedido.setDtHrAtraso(dtHrAtraso);
+        pedidoRepository.save(pedido);
     }
 }

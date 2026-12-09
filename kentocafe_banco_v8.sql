@@ -163,6 +163,8 @@ CREATE TABLE IF NOT EXISTS `pedido` (
                                         `nome_cliente`   VARCHAR(45)  NOT NULL,
     `dt_hr_pedido`   DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
     `dt_hr_pronto`   DATETIME     NULL,
+    `dt_hr_atraso` 	 DATETIME	  NULL,
+    `atrasado`		 BOOLEAN      NOT NULL DEFAULT FALSE,
     `valor_total`    DECIMAL(6,2) NULL,
     `descricao`      VARCHAR(255) NULL,
     `status_id`      BIGINT       NOT NULL DEFAULT 1,
@@ -19445,6 +19447,7 @@ INSERT INTO `item_pedido` (`id`, `quantidade`, `preco_unidade`, `pronto`, `pedid
     (1998, 1, 12.00, 1, 1285, 25, NULL),
     (1999, 1, 16.00, 1, 1286, 9, 1),
     (2000, 1, 8.00, 1, 1286, 29, NULL);
+
 
 INSERT INTO `item_pedido` (`id`, `quantidade`, `preco_unidade`, `pronto`, `pedido_id`, `produto_id`, `tamanho_id`) VALUES
     (2001, 1, 19.00, 1, 1287, 13, 2),
