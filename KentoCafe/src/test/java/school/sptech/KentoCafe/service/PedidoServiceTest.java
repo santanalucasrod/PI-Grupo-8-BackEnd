@@ -10,6 +10,7 @@ import school.sptech.KentoCafe.dto.pedido.item.ItemRequest;
 import school.sptech.KentoCafe.dto.pedido.pedido.PedidoRequest;
 import school.sptech.KentoCafe.dto.pedido.pedido.PedidoResponse;
 import school.sptech.KentoCafe.entity.*;
+import school.sptech.KentoCafe.mensageria.PedidoEvento;
 import school.sptech.KentoCafe.repository.*;
 
 import java.util.ArrayList;
@@ -23,6 +24,7 @@ import static org.mockito.ArgumentMatchers.any;
 
 import java.math.BigDecimal;
 import org.junit.jupiter.api.Nested;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -36,6 +38,7 @@ class PedidoServiceTest {
     @Mock private PersonalizacaoRepository personalizacaoRepository;
     @Mock private ItemPedidoRepository itemPedidoRepository;
     @Mock private ProdutoTamanhoRepository produtoTamanhoRepository;
+    @Mock private ApplicationEventPublisher eventPublisher;
 
     @InjectMocks private PedidoService pedidoService;
 
@@ -115,6 +118,7 @@ class PedidoServiceTest {
             assertEquals(new BigDecimal("31.00"), resultado.getValorTotal());
             assertEquals(1, resultado.getItens().size());
             verify(personalizacaoRepository, never()).findAllById(any());
+            verify(eventPublisher, times(1)).publishEvent(any(PedidoEvento.class));;
         }
 
         @Test
@@ -181,6 +185,8 @@ class PedidoServiceTest {
 
             assertNotNull(resultado);
             assertEquals(perms, resultado.getItens().getFirst().getPersonalizacoes());
+            verify(eventPublisher, times(1)).publishEvent(any(PedidoEvento.class));;
+            verify(eventPublisher, times(1)).publishEvent(any(PedidoEvento.class));;
         }
 
         @Test
@@ -212,6 +218,8 @@ class PedidoServiceTest {
             // Assert
             assertNotNull(resultado);
             verifyNoInteractions(personalizacaoRepository);
+            verify(eventPublisher, times(1)).publishEvent(any(PedidoEvento.class));;
+            verify(eventPublisher, times(1)).publishEvent(any(PedidoEvento.class));;
         }
 
         @Test
@@ -244,6 +252,7 @@ class PedidoServiceTest {
             // Assert
             assertNotNull(resultado);
             verifyNoInteractions(personalizacaoRepository);
+            verify(eventPublisher, times(1)).publishEvent(any(PedidoEvento.class));;
         }
 
         @Test
@@ -279,6 +288,7 @@ class PedidoServiceTest {
             assertEquals(grande, item.getTamanho());
             assertEquals(new BigDecimal("14.00"), item.getPrecoUnidade());
             assertEquals(new BigDecimal("28.00"), resultado.getValorTotal());
+            verify(eventPublisher, times(1)).publishEvent(any(PedidoEvento.class));;
         }
 
         @Test
@@ -395,6 +405,7 @@ class PedidoServiceTest {
 
             assertEquals(statusPronto, resultado.getStatus());
             assertNotNull(resultado.getDtHrPronto());
+            verify(eventPublisher, times(1)).publishEvent(any(PedidoEvento.class));;
         }
     }
 
@@ -460,6 +471,7 @@ class PedidoServiceTest {
             Pedido resultado = pedidoService.cancelar(1L);
 
             assertEquals(statusCancelado, resultado.getStatus());
+            verify(eventPublisher, times(1)).publishEvent(any(PedidoEvento.class));;
         }
     }
 
